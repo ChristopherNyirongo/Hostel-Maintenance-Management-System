@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - HMMS{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Overview of all maintenance operations{% endblock %}
+
+{% block content %}
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card total">
+        <div class="stat-icon">📋</div>
+        <div class="stat-number">{{ total_requests }}</div>
+        <div class="stat-label">Total Requests</div>
+    </div>
+    <div class="stat-card pending">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-number">{{ total_pending }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card progress">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-number">{{ total_in_progress }}</div>
+        <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card completed">
+        <div class="stat-icon">✅</div>
+        <div class="stat-number">{{ total_completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card unassigned">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-number">{{ total_unassigned }}</div>
+        <div class="stat-label">Unassigned</div>
+    </div>
+</div>
+
+<!-- REQUESTS PER HOSTEL -->
+<div class="card">
+    <div class="card-title">📊 Requests Per Hostel</div>
+    {% if requests_per_hostel %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hostel</th>
+                        <th>Total Requests</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in requests_per_hostel %}
+                    <tr>
+                        <td>{{ row['hostel_name'] }}</td>
+                        <td><strong>{{ row['total'] }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No requests submitted yet</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ALL REQUESTS -->
+<div class="card">
+    <div class="card-title">🛠️ All Maintenance Requests</div>
+    {% if all_requests %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Hostel</th>
+                        <th>Room</th>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Date</th>
+                        <th>Assign Staff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in all_requests %}
+                    <tr>
+                        <td><strong>#{{ req['id'] }}</strong></td>
+                        <td>{{ req['student_name'] }}</td>
+                        <td>{{ req['hostel_name'] }}</td>
+                        <td>{{ req['room_number'] }}</td>
+                        <td>{{ req['issue_description'] }}</td>
+                        <td>
+                            {% if req['status'] == 'Pending' %}
+                                <span class="badge badge-pending">⏳ Pending</span>
+                            {% elif req['status'] == 'In Progress' %}
+                                <span class="badge badge-progress">🔧 In Progress</span>
+                            {% else %}
+                                <span class="badge badge-completed">✅ Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ req['staff_name'] if req['staff_name'] else 'Not Assigned' }}</td>
+                        <td>{{ req['created_at'] }}</td>
+                        <td>
+                            <form method="POST" action="/dashboard/admin" class="inline-form">
+                                <input type="hidden" name="request_id" value="{{ req['id'] }}">
+                                <select name="staff_id">
+                                    <option value="">-- Select --</option>
+                                    {% for staff in staff_members %}
+                                    <option value="{{ staff['id'] }}">{{ staff['full_name'] }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary">Assign</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No maintenance requests yet</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ALL USERS -->
+<div class="card">
+    <div class="card-title">👥 All Users</div>
+    {% if all_users %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in all_users %}
+                    <tr>
+                        <td><strong>#{{ user['id'] }}</strong></td>
+                        <td>{{ user['full_name'] }}</td>
+                        <td>{{ user['email'] }}</td>
+                        <td>
+                            <span class="badge badge-role-{{ user['role'] }}">
+                                {{ user['role'] }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👤</div>
+            <p>No users found</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard - HMMS{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block page_subtitle %}Submit and track your maintenance requests{% endblock %}
+
+{% block content %}
+
+<!-- NOTIFICATIONS -->
+<div class="card">
+    <div class="card-title">
+        🔔 Notifications
+        {% if unread_count is defined and unread_count > 0 %}
+            <span class="notif-badge">{{ unread_count }} new</span>
+        {% endif %}
+    </div>
+
+    {% if my_notifications %}
+        {% for notif in my_notifications %}
+        <div class="notif-item {{ 'unread' if notif['is_read'] == 0 else 'read' }}">
+            <div class="notif-content">
+                <div class="notif-message">{{ notif['message'] }}</div>
+                <div class="notif-date">{{ notif['created_at'] }}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                {% if notif['is_read'] == 0 %}
+                    <span class="badge badge-progress">New</span>
+                {% endif %}
+                <a href="/notifications/delete/{{ notif['id'] }}" class="btn btn-danger">🗑</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔕</div>
+            <p>No notifications yet</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- SUBMIT REQUEST -->
+<div class="card">
+    <div class="card-title">🛠️ Submit a Maintenance Request</div>
+    <form method="POST" action="/dashboard/student">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Hostel Name</label>
+                <select name="hostel_name" required>
+                    <option value="">-- Select Hostel --</option>
+                    <option value="Hostel A">Hostel A</option>
+                    <option value="Hostel B">Hostel B</option>
+                    <option value="Hostel C">Hostel C</option>
+                    <option value="Hostel D">Hostel D</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Room Number</label>
+                <input type="text" name="room_number" placeholder="e.g. A101" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Describe the Issue</label>
+            <textarea name="issue_description" rows="4" 
+                      placeholder="Please describe the maintenance issue in detail..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">📤 Submit Request</button>
+    </form>
+</div>
+
+<!-- MY REQUESTS -->
+<div class="card">
+    <div class="card-title">📋 My Requests</div>
+    {% if my_requests %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Hostel</th>
+                        <th>Room</th>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in my_requests %}
+                    <tr>
+                        <td><strong>#{{ req['id'] }}</strong></td>
+                        <td>{{ req['hostel_name'] }}</td>
+                        <td>{{ req['room_number'] }}</td>
+                        <td>{{ req['issue_description'] }}</td>
+                        <td>
+                            {% if req['status'] == 'Pending' %}
+                                <span class="badge badge-pending">⏳ Pending</span>
+                            {% elif req['status'] == 'In Progress' %}
+                                <span class="badge badge-progress">🔧 In Progress</span>
+                            {% else %}
+                                <span class="badge badge-completed">✅ Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ req['created_at'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>You have not submitted any requests yet</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

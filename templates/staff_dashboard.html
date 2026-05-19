@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard - HMMS{% endblock %}
+{% block page_title %}Staff Dashboard{% endblock %}
+{% block page_subtitle %}Manage and update your assigned maintenance tasks{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-title">🛠️ My Assigned Requests</div>
+    {% if assigned_requests %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Hostel</th>
+                        <th>Room</th>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in assigned_requests %}
+                    <tr>
+                        <td><strong>#{{ req['id'] }}</strong></td>
+                        <td>{{ req['student_name'] }}</td>
+                        <td>{{ req['hostel_name'] }}</td>
+                        <td>{{ req['room_number'] }}</td>
+                        <td>{{ req['issue_description'] }}</td>
+                        <td>
+                            {% if req['status'] == 'Pending' %}
+                                <span class="badge badge-pending">⏳ Pending</span>
+                            {% elif req['status'] == 'In Progress' %}
+                                <span class="badge badge-progress">🔧 In Progress</span>
+                            {% else %}
+                                <span class="badge badge-completed">✅ Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ req['created_at'] }}</td>
+                        <td>
+                            <form method="POST" action="/dashboard/staff" class="inline-form">
+                                <input type="hidden" name="request_id" value="{{ req['id'] }}">
+                                <select name="new_status">
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <button type="submit" class="btn btn-success">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>You have no assigned requests at the moment</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
